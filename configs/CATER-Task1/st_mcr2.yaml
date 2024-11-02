@@ -1,0 +1,32 @@
+RUN_NAME: None
+RANDOM_SEED: 42
+RESUME: None
+MODEL:
+  NAME: "STMCR2"
+  edm_map_path: "/data/CATER/anno/edm_map.npy"
+  d_model: 768
+  num_heads: 12
+  num_slots: 128
+  num_iters: 3
+  num_layers: 8
+  T: 4
+  N: 7
+DATA:
+  PATH: "/data/Sth-Comp/frames"
+  NUM_FRAMES: 8
+TRAIN:
+  BATCH_SIZE: 64
+  LR: 2e-4
+  EPOCHS: 50
+  WARMUP_EPOCHS: 3
+  NUM_WORKERS: 4
+  PIN_MEMORY: True
+  OPTIMZER: "adam"
+  WEIGHT_DECAY: 1e-4
+  EVAL_FREQ: 5
+  CKPT_FREQ: 5
+  SAVE_DIR: "/root/tmp"
+EVAL:
+  BATCH_SIZE: 32
+  NUM_WORKERS: 4
+  PIN_MEMORY: True

@@ -1,0 +1,91 @@
+import os
+import torch
+import torch.nn as nn
+import torch.distributed as dist
+
+from tqdm import tqdm
+from utils.main_utils import *
+from utils.logging import SummaryWriterWrapper
+
+
+def evaluate(
+    cfg,
+    model,
+    val_dataloader,
+    test_dataloader=None,
+):
+    ...
+
+
+def train(
+    cfg,
+    model,
+    optimizer,
+    lr_scheduler,
+    start_epoch,
+    train_dataloader,
+    val_dataloader,
+    test_dataloader,
+):
+    loss_function = nn.CrossEntropy()
+
+    if dist.get_rank() == 0:
+        writer = SummaryWriter(log_dir=cfg.TRAIN.SAVE_DIR)
+
+    for epoch in range(start_epoch, cfg.TRAIN.EPOCHS):
+        model = model.train()
+        for batch in tqdm(train_dataloader, desc=f"Epoch {epoch}"):
+            videos = batch[0].cuda() # (B, T, C, H, W)
+            labels = batch[1].cuda() # (B, N_class)
+
+            optimizer.zero_grad()
+            logits = model(videos)
+            loss = loss_function(logits, labels)
+            loss.backward()
+            optimizer.step()
+            lr_scheduler.step()
+
+        if (epoch + 1) % cfg.TRAIN.EVAL_FREQ == 0:
+            evaluate(cfg, model, val_dataloader, test_dataloader=None) # none이면 eval 안하도록 -> 나중에 tuning용
+
+        if (epoch + 1) % cfg.TRAIN.SAVE_FREQ == 0:
+            save_checkpoint(cfg, model, optimizer, lr_scheduler, epoch, filename=None) # filename 지정안하면 epoch으로 사용
+
+        # best metric에 따른 logging 추가
+
+
+def main():
+    # initialize config
+    cfg = init_config()
+
+    # ddp setting
+    dist.init_process_group("nccl")
+    rank = dist.get_rank() % torch.cuda.device_count()
+    torch.cuda.set_device(rank)
+    setup_for_distributed(rank == 0)
+
+    # set random seed
+    if hasattr(cfg, "SEED"):
+        set_random_seed(cfg.seed, rank)
+
+    # initialize model
+    cfg, model, optimizer, scheduler, start_epoch = init_model(cfg)
+
+    # initialized dataloader
+    train_dataloader, val_dataloader, test_dataloader = init_dataloader(cfg)
+
+    # train loop
+    train(
+        cfg=cfg,
+        model=model,
+        optimizer=optimizer,
+        lr_scheduler=lr_scheduler,
+        start_epoch=start_epoch,
+        train_dataloader=train_dataloader,
+        val_dataloader=val_dataloader,
+        test_dataloader=test_dataloader,
+    )
+
+
+if __name__ == "__main__":
+    main()
