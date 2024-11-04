@@ -27,7 +27,11 @@ def train(
     val_dataloader,
     test_dataloader,
 ):
-    loss_function = nn.CrossEntropy()
+    # loss_function = nn.CrossEntropy()
+    loss_function = nn.MultiLabelSoftMarginLoss()
+
+    # 손실 계산
+    loss = criterion(logits, multi_one_hot_targets)
 
     if dist.get_rank() == 0:
         writer = SummaryWriter(log_dir=cfg.TRAIN.SAVE_DIR)
@@ -35,12 +39,18 @@ def train(
     for epoch in range(start_epoch, cfg.TRAIN.EPOCHS):
         model = model.train()
         for batch in tqdm(train_dataloader, desc=f"Epoch {epoch}"):
-            videos = batch[0].cuda() # (B, T, C, H, W)
-            labels = batch[1].cuda() # (B, N_class)
+            videos = batch["input"]["vid_feature"].cuda()
+            labels = batch["target"]
+            # videos = batch[0].cuda() # (B, T, C, H, W)
+            # labels = batch[1].cuda() # (B, N_class)
 
             optimizer.zero_grad()
-            logits = model(videos)
-            loss = loss_function(logits, labels)
+            logits = model(videos) #c2c로 넣어야됨
+            # TODO : 아래와 같은 꼴로 계산되어야함 -> 이렇게 나오도록 logits을 design
+            atomic_loss = loss_function(logits["atomic_logit"], labels["b_target_aaidx"])
+            obj_loss = loss_function(logits["object_logit"], labels["b_target_objidx"])
+            act_loss = loss_function(logits["action_logit"], labels["b_target_actidx"])
+            loss = atomic_loss + obj_loss + act_loss
             loss.backward()
             optimizer.step()
             lr_scheduler.step()
@@ -71,20 +81,21 @@ def main():
     # initialize model
     cfg, model, optimizer, scheduler, start_epoch = init_model(cfg)
 
+    breakpoint()
     # initialized dataloader
-    train_dataloader, val_dataloader, test_dataloader = init_dataloader(cfg)
+    # train_dataloader, val_dataloader, test_dataloader = init_dataloader(cfg)
 
     # train loop
-    train(
-        cfg=cfg,
-        model=model,
-        optimizer=optimizer,
-        lr_scheduler=lr_scheduler,
-        start_epoch=start_epoch,
-        train_dataloader=train_dataloader,
-        val_dataloader=val_dataloader,
-        test_dataloader=test_dataloader,
-    )
+    # train(
+    #     cfg=cfg,
+    #     model=model,
+    #     optimizer=optimizer,
+    #     lr_scheduler=lr_scheduler,
+    #     start_epoch=start_epoch,
+    #     train_dataloader=train_dataloader,
+    #     val_dataloader=val_dataloader,
+    #     test_dataloader=test_dataloader,
+    # )
 
 
 if __name__ == "__main__":

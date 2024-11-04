@@ -11,9 +11,22 @@ MODEL:
   num_layers: 8
   T: 4
   N: 7
+  num_mlp_layers: 2
+  atomic_class: 14
+  composite_class: 301
+  object_class: 5
+  action_class: 4
 DATA:
-  PATH: "/data/Sth-Comp/frames"
+  NAME: CaterDatset
+  vid_path: "/data/CATER/legacy/max2action/videos"
+  task: "CATER_TASK1"
+  train_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/train"
+  val_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/val"
+  test_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/test"
+  target: "/data/CATER/c2c_cater/target/vid_level_gt.npy"
+  mapping: "/data/CATER/legacy/max2action/preprocessed/mapping/composite_mappings.npy"
   NUM_FRAMES: 8
+  SAMPLE_RATE: 40
 TRAIN:
   BATCH_SIZE: 64
   LR: 2e-4

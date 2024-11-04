@@ -6,6 +6,19 @@ from models.slot_attention import SlotAttention
 from models.crate import PreNorm, MSSA, ISTA
 from models import get_video_extractor
 
+class MLP(nn.Module):
+    def __init__(self, in_features, out_features, nlayers, **kwargs):
+        super().__init__()
+        layers = [[nn.Linear(in_features, in_features),
+                   nn.ReLU()] for _ in range(nlayers - 1)]
+        # flatten out the pairs
+        layers = [item for sublist in layers for item in sublist]
+        layers.append(nn.Linear(in_features, out_features))
+        self.cls = nn.Sequential(*layers)
+
+    def forward(self, inp):
+        return self.cls(inp)
+
 
 class STMCR2(nn.Module):
     def __init__(self, cfg):
@@ -36,6 +49,13 @@ class STMCR2(nn.Module):
             ) for _ in range(cfg.num_layers)
         ])
 
+        # # aa_idx, obj, act prediction head
+        # # TODO : composite label 맞추는 것도 만들기..
+        # self.atomic_head = MLP(cfg.d_model, cfg.atomic_class, cfg.num_mlp_layers)
+        # self.obj_head = MLP(cfg.d_model, cfg.object_class, cfg.num_mlp_layers)
+        # self.act_head = MLP(cfg.d_model, cfg.action_class, cfg.num_mlp_layers)
+
+
     def forward(self, x):
         x = self.video_encoder(x) # (B, D, T', H', W')
 
@@ -51,4 +71,18 @@ class STMCR2(nn.Module):
             grad_z = mssa(z) + z
             z = ista(grad_z) + grad_z
 
-        return z 
+        # #mean pooled feature
+        # pooled_feat = z.mean(dim=1) #[B, D]
+
+        # atomic_logit = self.atomic_head(pooled_feat) #[B, 14]
+        # object_logit = self.obj_head(pooled_feat) #[B, 5]
+        # action_logit = self.act_head(pooled_feat) #[B, 4]
+
+        # result = {
+        #     "crate_logit" : z, #[B, K, D]
+        #     "atomic_logit" : atomic_logit,
+        #     "object_logit" : object_logit,
+        #     "action_logit" : action_logit,
+        # }
+
+        return z

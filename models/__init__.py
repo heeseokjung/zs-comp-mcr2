@@ -15,7 +15,7 @@ import torch.nn as nn
 #                           temporal_pool=cfg.temporal_pool,spatial_pool=spatial_pool)
 #         model.fc = nn.Sequential()
 #     elif cfg.arch == 'swintiny':
-#         model = get_swinvideo(arch=="tiny")
+#         model = get_swinvideo(arch="tiny")
 #     else:
 #         raise NotImplementedError
 
@@ -23,6 +23,6 @@ import torch.nn as nn
 
 
 def get_video_extractor():
-    model = get_swinvideo(arch=="tiny")
+    model = get_swinvideo(arch="tiny")
 
     return model

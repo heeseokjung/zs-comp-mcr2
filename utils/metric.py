@@ -73,12 +73,51 @@ def compute_average_precision(groundtruth, predictions):
     return ap
 
 
-def compute_multiple_aps(groundtruth, predictions):
+# def compute_multiple_aps(groundtruth, predictions):
+#     """Convenience function to compute APs for multiple labels.
+
+#     Args:
+#         groundtruth (np.array): Shape (num_samples, num_labels)
+#         predictions (np.array): Shape (num_samples, num_labels)
+
+#     Returns:
+#         aps_per_label (np.array, shape (num_labels,)): Contains APs for each
+#             label. NOTE: If a label does not have positive samples in the
+#             groundtruth, the AP is set to -1.
+#     """
+#     predictions = np.asarray(predictions)
+#     groundtruth = np.asarray(groundtruth)
+#     if predictions.ndim != 2:
+#         raise ValueError('Predictions should be 2-dimensional,'
+#                          ' but has shape %s' % (predictions.shape, ))
+#     if groundtruth.ndim != 2:
+#         raise ValueError('Groundtruth should be 2-dimensional,'
+#                          ' but has shape %s' % (predictions.shape, ))
+
+#     num_labels = groundtruth.shape[1]
+#     aps = np.zeros(groundtruth.shape[1])
+#     for i in range(num_labels):
+#         if not groundtruth[:, i].any():
+#             print('WARNING: No groundtruth for label: %s' % i)
+#             aps[i] = -1
+#         else:
+#             aps[i] = compute_average_precision(groundtruth[:, i],
+#                                                predictions[:, i])
+#     return aps
+
+
+
+def compute_multiple_aps(groundtruth, predictions, false_negatives=None):
     """Convenience function to compute APs for multiple labels.
 
     Args:
         groundtruth (np.array): Shape (num_samples, num_labels)
         predictions (np.array): Shape (num_samples, num_labels)
+        false_negatives (list or None): In some tasks, such as object
+            detection, not all groundtruth will have a corresponding prediction
+            (i.e., it is not retrieved at _any_ score threshold). For these
+            cases, use false_negatives to indicate the number of groundtruth
+            instances which were not retrieved for each category.
 
     Returns:
         aps_per_label (np.array, shape (num_labels,)): Contains APs for each
@@ -96,14 +135,18 @@ def compute_multiple_aps(groundtruth, predictions):
 
     num_labels = groundtruth.shape[1]
     aps = np.zeros(groundtruth.shape[1])
+    if false_negatives is None:
+        false_negatives = [0] * num_labels
     for i in range(num_labels):
         if not groundtruth[:, i].any():
             print('WARNING: No groundtruth for label: %s' % i)
             aps[i] = -1
         else:
             aps[i] = compute_average_precision(groundtruth[:, i],
-                                               predictions[:, i])
+                                               predictions[:, i],
+                                               false_negatives[i])
     return aps
+
 
 
 if __name__ == "__main__":

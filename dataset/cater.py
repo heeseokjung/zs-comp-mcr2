@@ -7,12 +7,26 @@ from torchvision import transforms
 from torch.utils.data import Dataset
 
 
-class CaterDatset(Dataset):
-    def __init__(self, cfg):
+class CaterDataset(Dataset):
+    def __init__(self, phase, split, vid_path, task, frames_duration):
         super().__init__()
 
         self.cfg = cfg
+        self.split = split
+        self.vid_path=vid_path
+        self.task=task
+        self.frames_duration=frames_duration
         self.transform = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+
+        self.vid_list = get_vid_list()
+
+    def get_vid_list(self):
+        """
+        Split txt 에 기반해서 읽어올 vid list 의 path를 담은 list를 return
+        """
+        with open(self.split, "r") as f:
+            vid_list = [line.strip() for line in f]
+        return vid_list
 
     def sample_frame_indices(self, clip_len, frame_sample_rate, seg_len): # from Hugging Face (ViViT)
         '''
@@ -34,11 +48,13 @@ class CaterDatset(Dataset):
         return indices
     
     def load_video(self, vid):
-        path = os.path.join(self.cfg.data.path, "videos", f"{vid}.avi")
-        vr = decord.VideoReader(path, width=self.cfg.data.img_size, height=self.cfg.data.img_size)
+        path = os.path.join(self.vid_path, f"{vid}.avi")
+        # vr = decord.VideoReader(path, width=self.cfg.data.img_size, height=self.cfg.data.img_size)
+        vr = decord.VideoReader(path)
         indices = self.sample_frame_indices(
-            clip_len=self.cfg.data.total_frames,
-            frame_sample_rate=self.cfg.data.sample_rate,
+            # clip_len=self.cfg.data.total_frames,
+            clip_len = self.frames_duration,
+            frame_sample_rate=self.cfg.DATA.SAMPLE_RATE,
             seg_len=len(vr),
         )
 
@@ -55,60 +71,120 @@ class CaterDatset(Dataset):
         
         return labels
 
-
-class CaterTrainDataset(CaterDatset):
-    def __init__(self, cfg):
-        super().__init__(cfg)
-
-        with open(
-            os.path.join(
-                cfg.data.path,
-                "preprocessed",
-                cfg.task,
-                f"{cfg.train.split}.ndjson"
-            ), "r"
-        ) as f:
-            self.anno = ndjson.load(f)
+    def get_aa_target(self, vid):
+        
+        return
 
     def __len__(self):
-        return len(self.anno)
-    
+        # 총 사용할 비디오 list
+        return len(self.vid_list)
+
     def __getitem__(self, idx):
-        vid = self.anno[idx]["video_id"]
-        labels = self.process_labels(self.anno[idx]["labels"])
-        video = self.load_video(vid)
+        # load + sample + transform된 비디오 텐서
+        # object, action, aa idx gt target NOTE : mapping이 여기서 필요한가? 아니라면 모델단으로..
+        vid = self.vid_list[idx]
+        vid_feature = self.load_video(vid) # T x C x H x W
 
-        return {
-            "vid": vid,
-            "labels": labels,
-            "video": video,
+        vid_level_target_aaidx = self.get_aa_target(vid) #onehot
+        vid_level_target_objidx = self.get_obj_target(vid)
+        vid_level_target_actidx = self.get_act_target(vid)
+
+        result = {
+            "vid_feature" : vid_feature, #torch.Tensor of size : ?
+            "vid_level_target_aaidx" : torch.tensor(vid_level_target_aaidx), # tensor (14,)
+            "vid_level_target_objidx" : [label-1 for label in vid_level_target_objidx], #NOTE : obj mapping상 0번은 None이기 때문에 obj가 5개인데 label이 5까지 있음 -> 이런경우 막기 위함
+            "vid_level_target_actidx" : [label-1 for label in vid_level_target_actidx], #NOTE : act mapping상 0번은 None이기 때문에 act가 4개인데 label이 4까지 있음 -> 막기 위해.. 
         }
+        return result
 
+def cater_collate_fn(batch):
 
-class CaterEvalDataset(CaterDatset):
-    def __init__(self, cfg):
-        super().__init__(cfg)
+    num_obj_classes = 5
+    num_act_classes = 4 
+    #TODO -> 이거 getitem level에서 넣도록 바꿔야함 (급하니까 우선..)
+    b_vid_feature = []
+    b_target_aaidx = []
 
-        with open(
-            os.path.join(
-                cfg.data.path,
-                "preprocessed",
-                cfg.task,
-                f"{cfg.eval.split}.ndjson"
-            ), "r"
-        ) as f:
-            self.anno = ndjson.load(f)
+    b_target_objidx = torch.zeros(len(batch), num_obj_classes) #multi_one_hot target
+    b_target_actidx = torch.zeros(len(batch), num_act_classes)
 
-    def __len__(self):
-        return len(self.anno)
+    for idx, each_batch in enumerate(batch):
+        b_vid_feature.append(each_batch["vid_feature"])
+        b_target_aaidx.append(each_batch["vid_level_target_aaidx"])
+
+        for each_obj_label in each_batch["vid_level_target_objidx"]:
+            b_target_objidx[idx, each_obj_label] = 1
+        for each_act_label in each_batch["vid_level_target_actidx"]:
+            b_target_actidx[idx, each_act_label] = 1
+
+    b_vid_feature = torch.stack(b_vid_feature, dim=0)  
+    b_target_aaidx = torch.stack(b_target_aaidx, dim=0) 
+
+    b_result = {
+        "input" : {
+            "vid_feature" : b_vid_feature, #[B, T, C, H, W]
+        },
+        "target" : {
+            "b_target_aaidx" : b_target_aaidx, #[B, 14]
+            "b_target_objidx" : b_target_objidx, #[B, 5]
+            "b_target_actidx" : b_target_actidx, #[B, 4]
+        }
+    }
+    return b_result
+
+# class CaterTrainDataset(CaterDatset):
+#     def __init__(self, cfg):
+#         super().__init__(cfg)
+
+#         with open(
+#             os.path.join(
+#                 cfg.data.path,
+#                 "preprocessed",
+#                 cfg.task,
+#                 f"{cfg.train.split}.ndjson"
+#             ), "r"
+#         ) as f:
+#             self.anno = ndjson.load(f)
+
+#     def __len__(self):
+#         return len(self.anno)
     
-    def __getitem__(self, idx):
-        vid = self.anno[idx]["video_id"]
-        labels = self.process_labels(self.anno[idx]["labels"])
-        video = self.load_video(vid)
+#     def __getitem__(self, idx):
+#         vid = self.anno[idx]["video_id"]
+#         labels = self.process_labels(self.anno[idx]["labels"])
+#         video = self.load_video(vid)
 
-        return {
-            "vid": vid,
-            "labels": labels,
-            "video": video,
-        }
+#         return {
+#             "vid": vid,
+#             "labels": labels,
+#             "video": video,
+#         }
+
+
+# class CaterEvalDataset(CaterDatset):
+#     def __init__(self, cfg):
+#         super().__init__(cfg)
+
+#         with open(
+#             os.path.join(
+#                 cfg.data.path,
+#                 "preprocessed",
+#                 cfg.task,
+#                 f"{cfg.eval.split}.ndjson"
+#             ), "r"
+#         ) as f:
+#             self.anno = ndjson.load(f)
+
+#     def __len__(self):
+#         return len(self.anno)
+    
+#     def __getitem__(self, idx):
+#         vid = self.anno[idx]["video_id"]
+#         labels = self.process_labels(self.anno[idx]["labels"])
+#         video = self.load_video(vid)
+
+#         return {
+#             "vid": vid,
+#             "labels": labels,
+#             "video": video,
+#         }

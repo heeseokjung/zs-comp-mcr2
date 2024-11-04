@@ -10,6 +10,8 @@ import torch.nn.functional as f
 from einops import rearrange
 from models import get_video_extractor
 
+from models.st_mcr2 import STMCR2
+
 
 class MLP_ST(nn.Module):
     '''
@@ -109,7 +111,8 @@ class C2C(nn.Module):
         super().__init__()
 
         self.cfg = cfg
-        self.video_encoder = get_video_extractor() # only support for swin-tiny
+        # self.video_encoder = get_video_extractor() # only support for swin-tiny
+        self.feature_extractor = STMCR2(cfg)
 
         edm_map = np.load(cfg.edm_map_path, allow_pickle=True).item()
         self.obj_map = edm_map["obj_map"] # obj_idx -> obj_class_name (#: 6)
@@ -152,9 +155,9 @@ class C2C(nn.Module):
         ...
 
     def forward(self, x):
-        vid_feat = self.video_encoder(x) # (B, D, T', H', W')
-        if len(vid_feat.shape) == 5:
-            vid_feat = vid_feat.mean(-1).mean(-2) # (B, D, T')
+        vid_feat = self.feature_extractor(x) # (B, D, T', H', W') #[B, K, D]
+        # if len(vid_feat.shape) == 5:
+        #     vid_feat = vid_feat.mean(-1).mean(-2) # (B, D, T')
         
         o_feat = self.OE1(vid_feat.mean(dim=-1)) # (B, D)
         o_pred = self.obj_head(o_feat) # (B, N_obj * D)

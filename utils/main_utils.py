@@ -10,8 +10,10 @@ import torch.distributed as dist
 from utils.lr_scheduler import WarmupCosineLR
 
 from fvcore.common.config import CfgNode
-# from models.registry import MODEL_REGISTRY
-# from dataset.registry import DATASET_REGISTRY
+from models.registry import MODEL_REGISTRY
+
+from dataset.cater import CaterDataset, cater_collate_fn
+from dataset.registry import DATASET_REGISTRY
 
 
 def init_config():
@@ -92,12 +94,13 @@ def init_model(cfg):
 
     model = MODEL_REGISTRY.get(cfg.MODEL.NAME)(cfg.MODEL)
     optimizer = get_optimizer(cfg, model)
-    lr_scheduler = WarmupCosineLR(
-        optimizer=optimizer,
-        milestones=[cfg.TRAIN.WARMUP_EPOCHS, cfg.TRAIN.EPOCHS],
-        warmup_iters=cfg.TRAIN.WARMUP_EPOCHS,
-        min_ratio=1e-8,
-    )
+    # lr_scheduler = WarmupCosineLR(
+    #     optimizer=optimizer,
+    #     milestones=[cfg.TRAIN.WARMUP_EPOCHS, cfg.TRAIN.EPOCHS],
+    #     warmup_iters=cfg.TRAIN.WARMUP_EPOCHS,
+    #     min_ratio=1e-8,
+    # )
+    lr_scheduler = None
 
     if ckpt:
         model = model.load_state_dict(ckpt["params"])
@@ -116,32 +119,29 @@ def init_dataloader(cfg):
     dataset = DATASET_REGISTRY.get(cfg.DATA.NAME)
     
     train_dataset = dataset(
-        root=cfg.DATA.PATH,
+        cfg=cfg,
         phase="train",
-        split="compositional-split-natural",
-        tdn_input=False,
-        aux_input=False,
-        ade_input=False,
+        split=cfg.DATA.train_split,
+        vid_path=cfg.DATA.vid_path,
+        task=cfg.DATA.task,
         frames_duration=cfg.DATA.NUM_FRAMES,
-        use_composed_pair_loss=False,
     )
     train_dataloader = torch.utils.data.DataLoader(
         train_dataset,
         batch_size=cfg.TRAIN.BATCH_SIZE,
         sampler=torch.utils.data.DistributedSampler(train_dataset),
         num_workers=cfg.TRAIN.NUM_WORKERS,
+        collate_fn=cater_collate_fn,
         pin_memory=cfg.TRAIN.PIN_MEMORY,
     )
 
     val_dataset = dataset(
-        root=cfg.DATA.PATH,
+        cfg=cfg
         phase="val",
-        split="compositional-split-natural",
-        tdn_input=False,
-        aux_input=False,
-        ade_input=False,
+        split=cfg.DATA.val_split,
+        vid_path=cfg.DATA.vid_path,
+        task=cfg.DATA.task,
         frames_duration=cfg.DATA.NUM_FRAMES,
-        use_composed_pair_loss=False,
     )
     val_dataloader = torch.utils.data.DataLoader(
         torch.utils.data.Subset(
@@ -151,18 +151,17 @@ def init_dataloader(cfg):
         batch_size=1,
         shuffle=False,
         num_workers=cfg.EVAL.NUM_WORKERS,
+        collate_fn=cater_collate_fn,
         pin_memory=cfg.EVAL.PIN_MEMORY,
     )
 
     test_dataset = dataset(
-        root=cfg.DATA.PATH,
+        cfg=cfg
         phase="test",
-        split="compositional-split-natural",
-        tdn_input=False,
-        aux_input=False,
-        ade_input=False,
+        split=cfg.DATA.val_split,
+        vid_path=cfg.DATA.vid_path,
+        task=cfg.DATA.task,
         frames_duration=cfg.DATA.NUM_FRAMES,
-        use_composed_pair_loss=False,
     )
     test_dataloader = torch.utils.data.DataLoader(
         torch.utils.data.Subset(
@@ -172,6 +171,7 @@ def init_dataloader(cfg):
         batch_size=1,
         shuffle=False,
         num_workers=cfg.EVAL.NUM_WORKERS,
+        collate_fn=cater_collate_fn,
         pin_memory=cfg.EVAL.PIN_MEMORY,
     )
 
