@@ -19,6 +19,13 @@ class CaterDataset(Dataset):
         self.transform = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
 
         self.vid_list = get_vid_list()
+        self.target_info = self.get_target_info()
+
+    def get_target_info():
+        """
+            target 정보
+        """
+        return np.load(self.cfg.DATA.target, allow_pickle=True).item()
 
     def get_vid_list(self):
         """
@@ -73,7 +80,14 @@ class CaterDataset(Dataset):
 
     def get_aa_target(self, vid):
         
-        return
+        return self.target_info[vid]["aa_label"]
+
+    def get_obj_target(self, vid):
+        return self.target_info[vid]["object"]
+
+    def get_act_target(self, vid):
+        return self.target_info[vid]["action"]
+
 
     def __len__(self):
         # 총 사용할 비디오 list
@@ -112,7 +126,7 @@ def cater_collate_fn(batch):
         b_vid_feature.append(each_batch["vid_feature"])
         b_target_aaidx.append(each_batch["vid_level_target_aaidx"])
 
-        for each_obj_label in each_batch["vid_level_target_objidx"]:
+        for each_obj_label in each_batch["vid_level_target_objidx"]: #one-hot으로 만드는.. 근데 multi-margin loss은 one-hot필요없고 걍 class label 만있으면 되지않나
             b_target_objidx[idx, each_obj_label] = 1
         for each_act_label in each_batch["vid_level_target_actidx"]:
             b_target_actidx[idx, each_act_label] = 1

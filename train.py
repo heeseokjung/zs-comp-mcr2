@@ -28,7 +28,8 @@ def train(
     test_dataloader,
 ):
     # loss_function = nn.CrossEntropy()
-    loss_function = nn.MultiLabelSoftMarginLoss()
+    # loss_function = nn.MultiLabelSoftMarginLoss() # 그냥 class label을 우겨넣으려면 이거 쓰면 됨 나머지 -1 padding 
+    loss_function = nn.BCEWithLogitsLoss() #multi-one hot label 로 target을 구성하려면 이거 써야함
 
     # 손실 계산
     loss = criterion(logits, multi_one_hot_targets)
@@ -81,21 +82,21 @@ def main():
     # initialize model
     cfg, model, optimizer, scheduler, start_epoch = init_model(cfg)
 
-    breakpoint()
+    # breakpoint()
     # initialized dataloader
-    # train_dataloader, val_dataloader, test_dataloader = init_dataloader(cfg)
+    train_dataloader, val_dataloader, test_dataloader = init_dataloader(cfg)
 
-    # train loop
-    # train(
-    #     cfg=cfg,
-    #     model=model,
-    #     optimizer=optimizer,
-    #     lr_scheduler=lr_scheduler,
-    #     start_epoch=start_epoch,
-    #     train_dataloader=train_dataloader,
-    #     val_dataloader=val_dataloader,
-    #     test_dataloader=test_dataloader,
-    # )
+    train loop
+    train(
+        cfg=cfg,
+        model=model,
+        optimizer=optimizer,
+        lr_scheduler=lr_scheduler,
+        start_epoch=start_epoch,
+        train_dataloader=train_dataloader,
+        val_dataloader=val_dataloader,
+        test_dataloader=test_dataloader,
+    )
 
 
 if __name__ == "__main__":

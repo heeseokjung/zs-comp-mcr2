@@ -1,9 +1,11 @@
+
+
 RUN_NAME: None
 RANDOM_SEED: 42
 RESUME: None
 MODEL:
   NAME: "STMCR2"
-  edm_map_path: "/data/CATER/anno/edm_map.npy"
+  edm_map_path: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
   d_model: 768
   num_heads: 12
   num_slots: 128
@@ -24,7 +26,7 @@ DATA:
   val_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/val"
   test_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/test"
   target: "/data/CATER/c2c_cater/target/vid_level_gt.npy"
-  mapping: "/data/CATER/legacy/max2action/preprocessed/mapping/composite_mappings.npy"
+  mapping: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
   NUM_FRAMES: 8
   SAMPLE_RATE: 40
 TRAIN:
