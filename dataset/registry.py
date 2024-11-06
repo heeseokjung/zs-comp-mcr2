@@ -1,5 +1,5 @@
 from fvcore.common.registry import Registry
-from dataset.sth_comp import SomethingCompositionVideoDataset
+# from dataset.sth_comp import SomethingCompositionVideoDataset
 from dataset.cater import CaterDataset
 
 

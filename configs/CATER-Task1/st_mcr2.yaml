@@ -4,7 +4,7 @@ RUN_NAME: None
 RANDOM_SEED: 42
 RESUME: None
 MODEL:
-  NAME: "STMCR2"
+  NAME: "C2C"
   edm_map_path: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
   d_model: 768
   num_heads: 12
@@ -12,36 +12,37 @@ MODEL:
   num_iters: 3
   num_layers: 8
   T: 4
-  N: 7
+  N: 49
   num_mlp_layers: 2
   atomic_class: 14
   composite_class: 301
   object_class: 5
   action_class: 4
+  emb_dim: 768
 DATA:
-  NAME: CaterDatset
+  NAME: CaterDataset
   vid_path: "/data/CATER/legacy/max2action/videos"
   task: "CATER_TASK1"
-  train_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/train"
-  val_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/val"
-  test_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/test"
+  train_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/train/train_split.txt"
+  val_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/val/val_split.txt"
+  test_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/test/test_split.txt"
   target: "/data/CATER/c2c_cater/target/vid_level_gt.npy"
   mapping: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
   NUM_FRAMES: 8
-  SAMPLE_RATE: 40
+  SAMPLE_RATE: 1
 TRAIN:
-  BATCH_SIZE: 64
-  LR: 2e-4
+  BATCH_SIZE: 2
+  LR: 0.0002
   EPOCHS: 50
   WARMUP_EPOCHS: 3
-  NUM_WORKERS: 4
+  NUM_WORKERS: 0
   PIN_MEMORY: True
   OPTIMZER: "adam"
-  WEIGHT_DECAY: 1e-4
+  WEIGHT_DECAY: 0.0001
   EVAL_FREQ: 5
   CKPT_FREQ: 5
   SAVE_DIR: "/root/tmp"
 EVAL:
-  BATCH_SIZE: 32
+  BATCH_SIZE: 2
   NUM_WORKERS: 4
   PIN_MEMORY: True

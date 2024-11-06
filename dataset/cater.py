@@ -8,7 +8,7 @@ from torch.utils.data import Dataset
 
 
 class CaterDataset(Dataset):
-    def __init__(self, phase, split, vid_path, task, frames_duration):
+    def __init__(self, cfg,phase, split, vid_path, task, frames_duration):
         super().__init__()
 
         self.cfg = cfg
@@ -18,10 +18,10 @@ class CaterDataset(Dataset):
         self.frames_duration=frames_duration
         self.transform = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
 
-        self.vid_list = get_vid_list()
+        self.vid_list = self.get_vid_list()
         self.target_info = self.get_target_info()
 
-    def get_target_info():
+    def get_target_info(self):
         """
             target 정보
         """
@@ -57,18 +57,20 @@ class CaterDataset(Dataset):
     def load_video(self, vid):
         path = os.path.join(self.vid_path, f"{vid}.avi")
         # vr = decord.VideoReader(path, width=self.cfg.data.img_size, height=self.cfg.data.img_size)
-        vr = decord.VideoReader(path)
+        vr = decord.VideoReader(path, width=224, height=224)
         indices = self.sample_frame_indices(
             # clip_len=self.cfg.data.total_frames,
             clip_len = self.frames_duration,
             frame_sample_rate=self.cfg.DATA.SAMPLE_RATE,
             seg_len=len(vr),
         )
-
+        # breakpoint()
         video = vr.get_batch(indices).asnumpy()
         video = torch.from_numpy(video).float() / 255. # T x H x W x C / 0 ~ 1
         video = video.permute(0, 3, 1, 2) # T x C x H x W
+        # video = video.permute(3, 0, 1, 2) # C, T, H, W
         video = self.transform(video)
+        # video = video.permute(1, 0, 2, 3)
 
         return video
     
@@ -131,7 +133,7 @@ def cater_collate_fn(batch):
         for each_act_label in each_batch["vid_level_target_actidx"]:
             b_target_actidx[idx, each_act_label] = 1
 
-    b_vid_feature = torch.stack(b_vid_feature, dim=0)  
+    b_vid_feature = torch.stack(b_vid_feature, dim=0) # [B, T, C, H, W]
     b_target_aaidx = torch.stack(b_target_aaidx, dim=0) 
 
     b_result = {

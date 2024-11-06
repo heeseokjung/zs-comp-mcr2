@@ -57,11 +57,13 @@ class STMCR2(nn.Module):
 
 
     def forward(self, x):
+        #[B, T, C, H, W]
         x = self.video_encoder(x) # (B, D, T', H', W')
-
+        # [B, D, 4, 7, 7]???
         x = rearrange(x, "b d t h w -> b t (h w) d") # (B, T, N, D)
-        x = x + self.temporal_pos
-        x = x + self.spatial_pos
+        # [B, 4, 49, D]
+        x = x + self.temporal_pos #[1, 4, 1, 768]
+        x = x + self.spatial_pos #[1, 1, 7, 768]
         x = rearrange(x, "b t n d -> b (t n) d") # (B, T*N, D)
 
         z = self.slot_attention(x) # (B, K, D)

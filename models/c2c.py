@@ -6,9 +6,10 @@ to CATER-CG dataset
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as f
+import torch.nn.functional as F
 from einops import rearrange
 from models import get_video_extractor
+import numpy as np
 
 from models.st_mcr2 import STMCR2
 
@@ -142,7 +143,8 @@ class C2C(nn.Module):
         ...
 
     def forward(self, x):
-        vid_feat = self.feature_extractor(x) # (B, D, T', H', W') #[B, K, D]
+        # x는 [B, T, C, H, W] 여야함
+        vid_feat = self.feature_extractor(x) # [B, T, C, H, W] =>  [B, K, D] (K는 128이네)
         B , _, _ = vid_feat.shape
         # if len(vid_feat.shape) == 5:
         #     vid_feat = vid_feat.mean(-1).mean(-2) # (B, D, T')
@@ -192,3 +194,4 @@ class C2C(nn.Module):
             "action_logit" : p_v,
             "atomic_logit" : atomic_logit
         }
+        return result

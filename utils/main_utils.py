@@ -136,7 +136,7 @@ def init_dataloader(cfg):
     )
 
     val_dataset = dataset(
-        cfg=cfg
+        cfg=cfg,
         phase="val",
         split=cfg.DATA.val_split,
         vid_path=cfg.DATA.vid_path,
@@ -156,7 +156,7 @@ def init_dataloader(cfg):
     )
 
     test_dataset = dataset(
-        cfg=cfg
+        cfg=cfg,
         phase="test",
         split=cfg.DATA.val_split,
         vid_path=cfg.DATA.vid_path,
