@@ -8,7 +8,7 @@ from __future__ import division
 import numpy as np
 
 
-def compute_average_precision(groundtruth, predictions):
+def compute_average_precision(groundtruth, predictions, false_negatives=0):
     """
     Computes average precision for a binary problem. This is based off of the
     PASCAL VOC implementation.
@@ -17,6 +17,11 @@ def compute_average_precision(groundtruth, predictions):
         groundtruth (array-like): Binary vector indicating whether each sample
             is positive or negative.
         predictions (array-like): Contains scores for each sample.
+        false_negatives (int or None): In some tasks, such as object
+            detection, not all groundtruth will have a corresponding prediction
+            (i.e., it is not retrieved at _any_ score threshold). For these
+            cases, use false_negatives to indicate the number of groundtruth
+            instances that were not retrieved.
 
     Returns:
         Average precision.
@@ -24,12 +29,21 @@ def compute_average_precision(groundtruth, predictions):
     """
     predictions = np.asarray(predictions).squeeze()
     groundtruth = np.asarray(groundtruth, dtype=float).squeeze()
+
+    if predictions.ndim == 0:
+        predictions = predictions.reshape(-1)
+
+    if groundtruth.ndim == 0:
+        groundtruth = groundtruth.reshape(-1)
+
     if predictions.ndim != 1:
-        raise ValueError('Predictions vector should be 1 dimensional.'
-                         'For multiple labels, use `compute_multiple_aps`.')
+        raise ValueError(f'Predictions vector should be 1 dimensional, not '
+                         f'{predictions.ndim}. (For multiple labels, use '
+                         f'`compute_multiple_aps`.)')
     if groundtruth.ndim != 1:
-        raise ValueError('Groundtruth vector should be 1 dimensional.'
-                         'For multiple labels, use `compute_multiple_aps`.')
+        raise ValueError(f'Groundtruth vector should be 1 dimensional, not '
+                         f'{groundtruth.ndim}. (For multiple labels, use '
+                         f'`compute_multiple_aps`.)')
 
     sorted_indices = np.argsort(predictions)[::-1]
     predictions = predictions[sorted_indices]
@@ -42,7 +56,7 @@ def compute_average_precision(groundtruth, predictions):
     tp = np.cumsum(groundtruth)      # tp[i] = # of positive examples up to i
     fp = np.cumsum(false_positives)  # fp[i] = # of false positives up to i
 
-    num_positives = tp[-1]
+    num_positives = tp[-1] + false_negatives
 
     precisions = tp / np.maximum(tp + fp, np.finfo(np.float64).eps)
     recalls = tp / num_positives
@@ -59,7 +73,7 @@ def compute_average_precision(groundtruth, predictions):
 
     # Recall and scores always "change" at the first and last prediction.
     c = prediction_changes | set([0, num_examples])
-    c = np.array(sorted(list(c)), dtype=np.int32)
+    c = np.array(sorted(list(c)), dtype=np.int64)
 
     precisions = precisions[c[1:]]
 
@@ -71,6 +85,69 @@ def compute_average_precision(groundtruth, predictions):
     ap = np.sum((recalls[c[1:]] - recalls[c[:-1]]) * precisions)
 
     return ap
+# def compute_average_precision(groundtruth, predictions):
+#     """
+#     Computes average precision for a binary problem. This is based off of the
+#     PASCAL VOC implementation.
+
+#     Args:
+#         groundtruth (array-like): Binary vector indicating whether each sample
+#             is positive or negative.
+#         predictions (array-like): Contains scores for each sample.
+
+#     Returns:
+#         Average precision.
+
+#     """
+#     predictions = np.asarray(predictions).squeeze()
+#     groundtruth = np.asarray(groundtruth, dtype=float).squeeze()
+#     if predictions.ndim != 1:
+#         raise ValueError('Predictions vector should be 1 dimensional.'
+#                          'For multiple labels, use `compute_multiple_aps`.')
+#     if groundtruth.ndim != 1:
+#         raise ValueError('Groundtruth vector should be 1 dimensional.'
+#                          'For multiple labels, use `compute_multiple_aps`.')
+
+#     sorted_indices = np.argsort(predictions)[::-1]
+#     predictions = predictions[sorted_indices]
+#     groundtruth = groundtruth[sorted_indices]
+#     # The false positives are all the negative groundtruth instances, since we
+#     # assume all instances were 'retrieved'. Ideally, these will be low scoring
+#     # and therefore in the end of the vector.
+#     false_positives = 1 - groundtruth
+
+#     tp = np.cumsum(groundtruth)      # tp[i] = # of positive examples up to i
+#     fp = np.cumsum(false_positives)  # fp[i] = # of false positives up to i
+
+#     num_positives = tp[-1]
+
+#     precisions = tp / np.maximum(tp + fp, np.finfo(np.float64).eps)
+#     recalls = tp / num_positives
+
+#     # Append end points of the precision recall curve.
+#     precisions = np.concatenate(([0.], precisions))
+#     recalls = np.concatenate(([0.], recalls))
+
+#     # Find points where prediction score changes.
+#     prediction_changes = set(
+#         np.where(predictions[1:] != predictions[:-1])[0] + 1)
+
+#     num_examples = predictions.shape[0]
+
+#     # Recall and scores always "change" at the first and last prediction.
+#     c = prediction_changes | set([0, num_examples])
+#     c = np.array(sorted(list(c)), dtype=np.int32)
+
+#     precisions = precisions[c[1:]]
+
+#     # Set precisions[i] = max(precisions[j] for j >= i)
+#     # This is because (for j > i), recall[j] >= recall[i], so we can always use
+#     # a lower threshold to get the higher recall and higher precision at j.
+#     precisions = np.maximum.accumulate(precisions[::-1])[::-1]
+
+#     ap = np.sum((recalls[c[1:]] - recalls[c[:-1]]) * precisions)
+
+#     return ap
 
 
 # def compute_multiple_aps(groundtruth, predictions):
@@ -148,6 +225,7 @@ def compute_multiple_aps(groundtruth, predictions, false_negatives=None):
     return aps
 
 
+def sigmoid(x): return 1 / (1 + np.exp(-x))
 
 if __name__ == "__main__":
     import numpy as np
