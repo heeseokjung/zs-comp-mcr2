@@ -1,0 +1,65 @@
+{
+  "os":  "Linux-5.15.0-113-generic-x86_64-with-glibc2.35",
+  "python":  "3.11.9",
+  "startedAt":  "2024-11-07T07:10:36.583796Z",
+  "args":  [
+    "--cfg",
+    "/MCR2-CG/configs/CATER-Task1/st_mcr2.yaml"
+  ],
+  "program":  "/MCR2-CG/train.py",
+  "codePath":  "train.py",
+  "git":  {
+    "remote":  "git@github.com:heeseokjung/MCR2-CG.git",
+    "commit":  "c003740d937e1115d35dfefae793083db7a514ef"
+  },
+  "email":  "jinwooahn@hanyang.ac.kr",
+  "root":  "/MCR2-CG",
+  "host":  "18803899b3fe",
+  "username":  "root",
+  "executable":  "/opt/conda/bin/python3.11",
+  "codePathLocal":  "train.py",
+  "cpu_count":  32,
+  "cpu_count_logical":  64,
+  "gpu":  "[NVIDIA A100-PCIE-40GB, NVIDIA A100-PCIE-40GB, NVIDIA A100-PCIE-40GB, NVIDIA A100-PCIE-40GB]",
+  "gpu_count":  4,
+  "disk":  {
+    "/":  {
+      "total":  "3936290357248",
+      "used":  "3386051391488"
+    }
+  },
+  "memory":  {
+    "total":  "1081786392576"
+  },
+  "cpu":  {
+    "count":  32,
+    "countLogical":  64
+  },
+  "gpu_nvidia":  [
+    {
+      "name":  "NVIDIA A100-PCIE-40GB",
+      "memoryTotal":  "42949672960",
+      "cudaCores":  6912,
+      "architecture":  "Ampere"
+    },
+    {
+      "name":  "NVIDIA A100-PCIE-40GB",
+      "memoryTotal":  "42949672960",
+      "cudaCores":  6912,
+      "architecture":  "Ampere"
+    },
+    {
+      "name":  "NVIDIA A100-PCIE-40GB",
+      "memoryTotal":  "42949672960",
+      "cudaCores":  6912,
+      "architecture":  "Ampere"
+    },
+    {
+      "name":  "NVIDIA A100-PCIE-40GB",
+      "memoryTotal":  "42949672960",
+      "cudaCores":  6912,
+      "architecture":  "Ampere"
+    }
+  ],
+  "cudaVersion":  "12.2"
+}

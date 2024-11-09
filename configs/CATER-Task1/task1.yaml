@@ -3,6 +3,10 @@
 RUN_NAME: None
 RANDOM_SEED: 42
 RESUME: None
+WANDB:
+  use_wandb: False
+  wandb_project: C2C_cater
+  wandb_run_name: task1
 MODEL:
   NAME: "C2C"
   edm_map_path: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
@@ -25,24 +29,29 @@ DATA:
   task: "CATER_TASK1"
   train_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/train/train_split.txt"
   val_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/val/val_split.txt"
+  val_swap_split: None
   test_split: "/data/CATER/legacy/max2action/preprocessed/splits/atomic/test/test_split.txt"
+  test_swap_split: None
   target: "/data/CATER/c2c_cater/target/vid_level_gt.npy"
   mapping: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
   NUM_FRAMES: 8
   SAMPLE_RATE: 1
 TRAIN:
-  BATCH_SIZE: 2
-  LR: 0.0002
-  EPOCHS: 50
-  WARMUP_EPOCHS: 3
-  NUM_WORKERS: 4
+  BATCH_SIZE: 48
+  # LR: 0.0001
+  com_lr: 0.0001
+  ve_lr: 0.00001
+  com_wd: 0001
+  ve_wd: 0.00001
+  EPOCHS: 100
+  WARMUP_EPOCHS: 10
+  NUM_WORKERS: 6
   PIN_MEMORY: True
   OPTIMZER: "adam"
-  WEIGHT_DECAY: 0.0001
-  EVAL_FREQ: 1
+  EVAL_FREQ: 5
   CKPT_FREQ: 5
   SAVE_DIR: "/root/tmp"
 EVAL:
-  BATCH_SIZE: 2
+  BATCH_SIZE: 32
   NUM_WORKERS: 4
   PIN_MEMORY: True

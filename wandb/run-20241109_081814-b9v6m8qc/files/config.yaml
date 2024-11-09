@@ -1,0 +1,91 @@
+_wandb:
+    value:
+        cli_version: 0.18.3
+        m: []
+        python_version: 3.11.9
+        t:
+            "1":
+                - 1
+                - 37
+                - 41
+                - 55
+                - 82
+            "2":
+                - 1
+                - 37
+                - 41
+                - 55
+                - 82
+            "3":
+                - 13
+                - 16
+                - 23
+                - 55
+            "4": 3.11.9
+            "5": 0.18.3
+            "8":
+                - 5
+            "12": 0.18.3
+            "13": linux-x86_64
+DATA:
+    value:
+        NAME: CaterCG1Dataset
+        NUM_FRAMES: 8
+        SAMPLE_RATE: 1
+        mapping: /data/CATER/c2c_cater/mapping/composite_mappings.npy
+        target: /data/CATER/c2c_cater/target/task1_cg.npy
+        task: CATER_TASK1_CG
+        test_split: /data/CATER/legacy/max2action/preprocessed/splits/cg_swap_atomic/test/test_split.txt
+        test_swap_split: /data/CATER/legacy/max2action/preprocessed/splits/cg_swap_atomic/test_swap/test_swap_split.txt
+        train_split: /data/CATER/legacy/max2action/preprocessed/splits/cg_swap_atomic/train/train_split.txt
+        val_split: /data/CATER/legacy/max2action/preprocessed/splits/cg_swap_atomic/val/val_split.txt
+        val_swap_split: /data/CATER/legacy/max2action/preprocessed/splits/cg_swap_atomic/val_swap/val_swap_split.txt
+        vid_path: /data/CATER/legacy/max2action/videos
+EVAL:
+    value:
+        BATCH_SIZE: 32
+        NUM_WORKERS: 5
+        PIN_MEMORY: true
+MODEL:
+    value:
+        "N": 49
+        NAME: C2C
+        T: 4
+        action_class: 4
+        atomic_class: 14
+        composite_class: 301
+        d_model: 768
+        edm_map_path: /data/CATER/c2c_cater/mapping/composite_mappings.npy
+        emb_dim: 768
+        num_heads: 12
+        num_iters: 3
+        num_layers: 8
+        num_mlp_layers: 2
+        num_slots: 128
+        object_class: 5
+RANDOM_SEED:
+    value: 42
+RESUME:
+    value: null
+RUN_NAME:
+    value: null
+TRAIN:
+    value:
+        BATCH_SIZE: 48
+        CKPT_FREQ: 5
+        EPOCHS: 100
+        EVAL_FREQ: 5
+        NUM_WORKERS: 5
+        OPTIMZER: adam
+        PIN_MEMORY: true
+        SAVE_DIR: /root/tmp/C2C
+        WARMUP_EPOCHS: 10
+        com_lr: 0.0001
+        com_wd: 1
+        ve_lr: 1e-05
+        ve_wd: 1e-05
+WANDB:
+    value:
+        use_wandb: true
+        wandb_project: C2C_cater
+        wandb_run_name: task1_cg

@@ -1,0 +1,18 @@
+{"time":"2024-11-07T07:10:36.587609837Z","level":"INFO","msg":"using version","core version":"0.18.3"}
+{"time":"2024-11-07T07:10:36.587644208Z","level":"INFO","msg":"created symlink","path":"/MCR2-CG/wandb/run-20241107_071036-n55jghzk/logs/debug-core.log"}
+{"time":"2024-11-07T07:10:36.592181202Z","level":"ERROR","msg":"dialing: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information"}
+{"time":"2024-11-07T07:10:36.615487014Z","level":"INFO","msg":"created new stream","id":"n55jghzk"}
+{"time":"2024-11-07T07:10:36.61553079Z","level":"INFO","msg":"stream: started","id":"n55jghzk"}
+{"time":"2024-11-07T07:10:36.615564962Z","level":"INFO","msg":"sender: started","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:36.615569313Z","level":"INFO","msg":"writer: Do: started","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:36.615623935Z","level":"INFO","msg":"handler: started","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:36.96866264Z","level":"INFO","msg":"wandb-core","!BADKEY":null}
+{"time":"2024-11-07T07:10:36.970258477Z","level":"INFO","msg":"Starting system monitor"}
+{"time":"2024-11-07T07:10:47.347220527Z","level":"INFO","msg":"stream: closing","id":"n55jghzk"}
+{"time":"2024-11-07T07:10:47.347280509Z","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2024-11-07T07:10:47.363501069Z","level":"INFO","msg":"Stopped system monitor"}
+{"time":"2024-11-07T07:10:48.245144562Z","level":"INFO","msg":"fileTransfer: Close: file transfer manager closed"}
+{"time":"2024-11-07T07:10:48.561074554Z","level":"INFO","msg":"handler: closed","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:48.561165007Z","level":"INFO","msg":"writer: Close: closed","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:48.561217202Z","level":"INFO","msg":"sender: closed","stream_id":{"value":"n55jghzk"}}
+{"time":"2024-11-07T07:10:48.561388446Z","level":"INFO","msg":"stream: closed","id":"n55jghzk"}

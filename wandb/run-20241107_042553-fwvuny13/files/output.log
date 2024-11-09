@@ -1,0 +1,25 @@
+/opt/conda/lib/python3.11/site-packages/torch/functional.py:513: UserWarning: torch.meshgrid: in an upcoming release, it will be required to pass the indexing argument. (Triggered internally at ../aten/src/ATen/native/TensorShape.cpp:3609.)
+  return _VF.meshgrid(tensors, **kwargs)  # type: ignore[attr-defined]
+[04:25:54.702229] load model from: https://download.openmmlab.com/mmaction/v1.0/recognition/swin/swin_tiny_patch4_window7_224.pth
+[04:25:54.703462] Loads checkpoint by http backend from path: https://download.openmmlab.com/mmaction/v1.0/recognition/swin/swin_tiny_patch4_window7_224.pth
+[04:25:54.803113] _IncompatibleKeys(missing_keys=['layers.0.blocks.0.attn.relative_position_index', 'layers.0.blocks.1.attn.relative_position_index', 'layers.1.blocks.0.attn.relative_position_index', 'layers.1.blocks.1.attn.relative_position_index', 'layers.2.blocks.0.attn.relative_position_index', 'layers.2.blocks.1.attn.relative_position_index', 'layers.2.blocks.2.attn.relative_position_index', 'layers.2.blocks.3.attn.relative_position_index', 'layers.2.blocks.4.attn.relative_position_index', 'layers.2.blocks.5.attn.relative_position_index', 'layers.3.blocks.0.attn.relative_position_index', 'layers.3.blocks.1.attn.relative_position_index'], unexpected_keys=['head.weight', 'head.bias'])
+Epoch 0:   0%|                                                   | 0/65 [00:09<?, ?it/s]
+[04:26:04.790307] [04:26:04.791171] [04:26:04.791528] [04:26:04.791801] [04:26:04.792128]
+Traceback (most recent call last):
+  File "/MCR2-CG/train.py", line 221, in <module>
+    main()
+  File "/MCR2-CG/train.py", line 208, in main
+    train(
+  File "/MCR2-CG/train.py", line 162, in train
+    "train/obj_loss" : obj_loss.cpu().detach().time(),
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'Tensor' object has no attribute 'time'
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/MCR2-CG/train.py", line 221, in <module>
+[rank0]:     main()
+[rank0]:   File "/MCR2-CG/train.py", line 208, in main
+[rank0]:     train(
+[rank0]:   File "/MCR2-CG/train.py", line 162, in train
+[rank0]:     "train/obj_loss" : obj_loss.cpu().detach().time(),
+[rank0]:                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: AttributeError: 'Tensor' object has no attribute 'time'. Did you mean: 'tile'?

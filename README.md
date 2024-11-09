@@ -28,6 +28,9 @@
     - CATER task 1, 2
 
     - CATER CG task 1, 2
+        - task1 : /data/CATER/legacy/max2action/preprocessed/target/clip2aatgt.npy (clip이 key, value는 (14,) array)
+        - task2 : /data/CATER/legacy/max2action/preprocessed/target/clip2catgt.npy
+        - vid당 object, action 은 없고, unique object이 어떻게 등장하는지는 나옴. 따라서 aa label -> 찢어서 어떤 object , action 등장하는지 파악하기
 
 
 

@@ -1,0 +1,26 @@
+2024-11-07 04:26:34,902 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Current SDK version is 0.18.3
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Configure stats pid to 3184614
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Loading settings from /root/.config/wandb/settings
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Loading settings from /MCR2-CG/wandb/settings
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Loading settings from environment variables: {}
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Applying setup settings: {'mode': None, '_disable_service': None}
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Inferring run settings from compute environment: {'program_relpath': 'train.py', 'program_abspath': '/MCR2-CG/train.py', 'program': '/MCR2-CG/train.py'}
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_setup.py:_flush():79] Applying login settings: {}
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:_log_setup():532] Logging user logs to /MCR2-CG/wandb/run-20241107_042634-jqj7ucci/logs/debug.log
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:_log_setup():533] Logging internal logs to /MCR2-CG/wandb/run-20241107_042634-jqj7ucci/logs/debug-internal.log
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:init():617] calling init triggers
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:init():624] wandb.init called with sweep_config: {}
+config: {'RUN_NAME': None, 'RANDOM_SEED': 42, 'RESUME': None, 'WANDB': CfgNode({'use_wandb': True, 'wandb_project': 'C2C_cater', 'wandb_run_name': 'task1'}), 'MODEL': CfgNode({'NAME': 'C2C', 'edm_map_path': '/data/CATER/c2c_cater/mapping/composite_mappings.npy', 'd_model': 768, 'num_heads': 12, 'num_slots': 128, 'num_iters': 3, 'num_layers': 8, 'T': 4, 'N': 49, 'num_mlp_layers': 2, 'atomic_class': 14, 'composite_class': 301, 'object_class': 5, 'action_class': 4, 'emb_dim': 768}), 'DATA': CfgNode({'NAME': 'CaterDataset', 'vid_path': '/data/CATER/legacy/max2action/videos', 'task': 'CATER_TASK1', 'train_split': '/data/CATER/legacy/max2action/preprocessed/splits/atomic/train/train_split.txt', 'val_split': '/data/CATER/legacy/max2action/preprocessed/splits/atomic/val/val_split.txt', 'test_split': '/data/CATER/legacy/max2action/preprocessed/splits/atomic/test/test_split.txt', 'target': '/data/CATER/c2c_cater/target/vid_level_gt.npy', 'mapping': '/data/CATER/c2c_cater/mapping/composite_mappings.npy', 'NUM_FRAMES': 8, 'SAMPLE_RATE': 1}), 'TRAIN': CfgNode({'BATCH_SIZE': 48, 'com_lr': 0.0001, 've_lr': 1e-05, 'com_wd': 1, 've_wd': 1e-05, 'EPOCHS': 100, 'WARMUP_EPOCHS': 10, 'NUM_WORKERS': 6, 'PIN_MEMORY': True, 'OPTIMZER': 'adam', 'EVAL_FREQ': 5, 'CKPT_FREQ': 5, 'SAVE_DIR': '/root/tmp/C2C'}), 'EVAL': CfgNode({'BATCH_SIZE': 32, 'NUM_WORKERS': 4, 'PIN_MEMORY': True})}
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:init():667] starting backend
+2024-11-07 04:26:34,903 INFO    MainThread:3184614 [wandb_init.py:init():671] sending inform_init request
+2024-11-07 04:26:34,904 INFO    MainThread:3184614 [backend.py:_multiprocessing_setup():104] multiprocessing start_methods=fork,spawn,forkserver, using: spawn
+2024-11-07 04:26:34,904 INFO    MainThread:3184614 [wandb_init.py:init():684] backend started and connected
+2024-11-07 04:26:34,907 INFO    MainThread:3184614 [wandb_init.py:init():779] updated telemetry
+2024-11-07 04:26:34,913 INFO    MainThread:3184614 [wandb_init.py:init():812] communicating run to backend with 90.0 second timeout
+2024-11-07 04:26:35,350 INFO    MainThread:3184614 [wandb_init.py:init():863] starting run threads in backend
+2024-11-07 04:26:35,482 INFO    MainThread:3184614 [wandb_run.py:_console_start():2465] atexit reg
+2024-11-07 04:26:35,482 INFO    MainThread:3184614 [wandb_run.py:_redirect():2313] redirect: wrap_raw
+2024-11-07 04:26:35,482 INFO    MainThread:3184614 [wandb_run.py:_redirect():2378] Wrapping output streams.
+2024-11-07 04:26:35,482 INFO    MainThread:3184614 [wandb_run.py:_redirect():2403] Redirects installed.
+2024-11-07 04:26:35,486 INFO    MainThread:3184614 [wandb_init.py:init():907] run started, returning control to user process
+2024-11-07 04:30:22,509 WARNING MsgRouterThr:3184614 [router.py:message_loop():77] message_loop has been closed

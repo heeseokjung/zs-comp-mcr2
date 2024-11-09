@@ -166,9 +166,9 @@ class C2C(nn.Module):
 
         # #NOTE 이것도 필요한 과정인가? 그냥 nn.embedding자체가 learnable feature 라서 안해도 되는과정아닌가..
         # o_emb = self.o_projection1(all_objs)
-        # o_emb_normed = F.normalize(o_emb, dim=-1)
+        o_emb_normed = F.normalize(all_objs, dim=-1)
         # v_emb = self.v_projection1(all_acts)
-        # v_emb_normed = F.normalize(v_emb, dim=-1)
+        v_emb_normed = F.normalize(all_acts, dim=-1)
 
         # p_o = torch.matmul(o_pred_normed, all_objs.permute(1, 0)) * 0.5 + 0.5 # (B, N_obj, N_obj)
         # p_o, _ = p_o.max(dim=1) # (B, N_obj)
@@ -176,9 +176,9 @@ class C2C(nn.Module):
         # p_v, _ = p_v.max(dim=1) # (B, N_act)
 
         # [B, N_obj, 1] + [B, 1, N_act]
-        p_o = torch.matmul(o_pred_normed, all_objs.permute(1, 0)) #[B, N_obj] 
+        p_o = torch.matmul(o_pred_normed, o_emb_normed.permute(1, 0)) * 0.5 + 0.5 #[B, N_obj] 
         #NOTE : 여기 logit으로 가져가려는데 scaling이 꼭 필요한가..
-        p_v = torch.matmul(v_pred_normed, all_acts.permute(1,0)) #[B, N_act]
+        p_v = torch.matmul(v_pred_normed, v_emb_normed.permute(1,0)) * 0.5 + 0.5 #[B, N_act]
 
 
         p_com = p_o.unsqueeze(dim=2) * p_v.unsqueeze(dim=1) # (B, N_obj, N_act)
@@ -187,11 +187,11 @@ class C2C(nn.Module):
         # pred = p_com[:, com_obj_idx, com_act_idx] # (B, N_aa) # task1
         # # aamap[com_obj_idx][com_act_idx] -> aa idx 
 
-        atomic_logit = p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index] #[B, 14] -> aa logit 
+        atomic_prob = p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index] #[B, 14] -> aa logit 
 
         result = {
-            "object_logit" : p_o, 
-            "action_logit" : p_v,
-            "atomic_logit" : atomic_logit
+            "object_prob" : p_o, 
+            "action_prob" : p_v,
+            "atomic_prob" : atomic_prob
         }
         return result

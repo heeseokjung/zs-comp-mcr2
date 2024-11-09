@@ -1,0 +1,13 @@
+{"time":"2024-11-09T08:18:14.92466289Z","level":"INFO","msg":"using version","core version":"0.18.3"}
+{"time":"2024-11-09T08:18:14.924686197Z","level":"INFO","msg":"created symlink","path":"/MCR2-CG/wandb/run-20241109_081814-b9v6m8qc/logs/debug-core.log"}
+{"time":"2024-11-09T08:18:14.929252904Z","level":"ERROR","msg":"dialing: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information"}
+{"time":"2024-11-09T08:18:14.961582047Z","level":"INFO","msg":"created new stream","id":"b9v6m8qc"}
+{"time":"2024-11-09T08:18:14.961662207Z","level":"INFO","msg":"stream: started","id":"b9v6m8qc"}
+{"time":"2024-11-09T08:18:14.96171631Z","level":"INFO","msg":"handler: started","stream_id":{"value":"b9v6m8qc"}}
+{"time":"2024-11-09T08:18:14.961708277Z","level":"INFO","msg":"sender: started","stream_id":{"value":"b9v6m8qc"}}
+{"time":"2024-11-09T08:18:14.961700022Z","level":"INFO","msg":"writer: Do: started","stream_id":{"value":"b9v6m8qc"}}
+{"time":"2024-11-09T08:18:15.385328846Z","level":"INFO","msg":"wandb-core","!BADKEY":null}
+{"time":"2024-11-09T08:18:15.388215671Z","level":"INFO","msg":"Starting system monitor"}
+{"time":"2024-11-09T08:58:27.733685985Z","level":"INFO","msg":"stream: closing","id":"b9v6m8qc"}
+{"time":"2024-11-09T08:58:27.733728826Z","level":"INFO","msg":"Stopping system monitor"}
+{"time":"2024-11-09T08:58:27.746873941Z","level":"INFO","msg":"Stopped system monitor"}

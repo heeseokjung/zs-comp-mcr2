@@ -31,8 +31,9 @@ class CaterDataset(Dataset):
         """
         Split txt 에 기반해서 읽어올 vid list 의 path를 담은 list를 return
         """
+        except_vid_list = ['CATER_new_006531', 'CATER_new_006532', 'CATER_new_006536', 'CATER_new_000075', 'CATER_new_004798', 'CATER_new_004820', 'CATER_new_000385', 'CATER_new_004803']
         with open(self.split, "r") as f:
-            vid_list = [line.strip() for line in f]
+            vid_list = [line.strip() for line in f if line.strip() not in except_vid_list]
         return vid_list
 
     def sample_frame_indices(self, clip_len, frame_sample_rate, seg_len): # from Hugging Face (ViViT)
@@ -58,13 +59,17 @@ class CaterDataset(Dataset):
         path = os.path.join(self.vid_path, f"{vid}.avi")
         # vr = decord.VideoReader(path, width=self.cfg.data.img_size, height=self.cfg.data.img_size)
         vr = decord.VideoReader(path, width=224, height=224)
-        indices = self.sample_frame_indices(
-            # clip_len=self.cfg.data.total_frames,
-            clip_len = self.frames_duration,
-            frame_sample_rate=self.cfg.DATA.SAMPLE_RATE,
-            seg_len=len(vr),
-        )
-        # breakpoint()
+        # indices = self.sample_frame_indices(
+        #     # clip_len=self.cfg.data.total_frames,
+        #     clip_len = self.frames_duration,
+        #     frame_sample_rate=self.cfg.DATA.SAMPLE_RATE,
+        #     seg_len=len(vr),
+        # )
+        # 총 프레임 수
+        num_frames = len(vr)  # 301 프레임
+        indices = np.linspace(0, num_frames - 1, 8, dtype=int)
+
+        frames = vr.get_batch(indices)  # (8, 3, H, W)
         video = vr.get_batch(indices).asnumpy()
         video = torch.from_numpy(video).float() / 255. # T x H x W x C / 0 ~ 1
         video = video.permute(0, 3, 1, 2) # T x C x H x W
@@ -113,40 +118,40 @@ class CaterDataset(Dataset):
         }
         return result
 
-def cater_collate_fn(batch):
+    def cater_collate_fn(self,batch):
 
-    num_obj_classes = 5
-    num_act_classes = 4 
-    #TODO -> 이거 getitem level에서 넣도록 바꿔야함 (급하니까 우선..)
-    b_vid_feature = []
-    b_target_aaidx = []
+        num_obj_classes = 5
+        num_act_classes = 4 
+        #TODO -> 이거 getitem level에서 넣도록 바꿔야함 (급하니까 우선..)
+        b_vid_feature = []
+        b_target_aaidx = []
 
-    b_target_objidx = torch.zeros(len(batch), num_obj_classes) #multi_one_hot target
-    b_target_actidx = torch.zeros(len(batch), num_act_classes)
+        b_target_objidx = torch.zeros(len(batch), num_obj_classes) #multi_one_hot target
+        b_target_actidx = torch.zeros(len(batch), num_act_classes)
 
-    for idx, each_batch in enumerate(batch):
-        b_vid_feature.append(each_batch["vid_feature"])
-        b_target_aaidx.append(each_batch["vid_level_target_aaidx"])
+        for idx, each_batch in enumerate(batch):
+            b_vid_feature.append(each_batch["vid_feature"])
+            b_target_aaidx.append(each_batch["vid_level_target_aaidx"])
 
-        for each_obj_label in each_batch["vid_level_target_objidx"]: #one-hot으로 만드는.. 근데 multi-margin loss은 one-hot필요없고 걍 class label 만있으면 되지않나
-            b_target_objidx[idx, each_obj_label] = 1
-        for each_act_label in each_batch["vid_level_target_actidx"]:
-            b_target_actidx[idx, each_act_label] = 1
+            for each_obj_label in each_batch["vid_level_target_objidx"]: #one-hot으로 만드는.. 근데 multi-margin loss은 one-hot필요없고 걍 class label 만있으면 되지않나
+                b_target_objidx[idx, each_obj_label] = 1
+            for each_act_label in each_batch["vid_level_target_actidx"]:
+                b_target_actidx[idx, each_act_label] = 1
 
-    b_vid_feature = torch.stack(b_vid_feature, dim=0) # [B, T, C, H, W]
-    b_target_aaidx = torch.stack(b_target_aaidx, dim=0) 
+        b_vid_feature = torch.stack(b_vid_feature, dim=0) # [B, T, C, H, W]
+        b_target_aaidx = torch.stack(b_target_aaidx, dim=0) 
 
-    b_result = {
-        "input" : {
-            "vid_feature" : b_vid_feature, #[B, T, C, H, W]
-        },
-        "target" : {
-            "b_target_aaidx" : b_target_aaidx, #[B, 14]
-            "b_target_objidx" : b_target_objidx, #[B, 5]
-            "b_target_actidx" : b_target_actidx, #[B, 4]
+        b_result = {
+            "input" : {
+                "vid_feature" : b_vid_feature, #[B, T, C, H, W]
+            },
+            "target" : {
+                "b_target_aaidx" : b_target_aaidx, #[B, 14]
+                "b_target_objidx" : b_target_objidx, #[B, 5]
+                "b_target_actidx" : b_target_actidx, #[B, 4]
+            }
         }
-    }
-    return b_result
+        return b_result
 
 # class CaterTrainDataset(CaterDatset):
 #     def __init__(self, cfg):

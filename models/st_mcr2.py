@@ -73,18 +73,5 @@ class STMCR2(nn.Module):
             grad_z = mssa(z) + z
             z = ista(grad_z) + grad_z
 
-        # #mean pooled feature
-        # pooled_feat = z.mean(dim=1) #[B, D]
-
-        # atomic_logit = self.atomic_head(pooled_feat) #[B, 14]
-        # object_logit = self.obj_head(pooled_feat) #[B, 5]
-        # action_logit = self.act_head(pooled_feat) #[B, 4]
-
-        # result = {
-        #     "crate_logit" : z, #[B, K, D]
-        #     "atomic_logit" : atomic_logit,
-        #     "object_logit" : object_logit,
-        #     "action_logit" : action_logit,
-        # }
 
         return z
