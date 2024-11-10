@@ -99,6 +99,13 @@ def get_optimizer(cfg, model):
         ],
         lr = cfg.TRAIN.ve_lr, eps=1e-8, weight_decay=cfg.TRAIN.ve_wd
     )
+    # optimizer = torch.optim.AdamW(
+    #     [
+    #         {"params": comp_param, "lr": cfg.TRAIN.com_lr, "weight_decay": cfg.TRAIN.com_wd},
+    #         {"params": video_en_param, "lr": cfg.TRAIN.ve_lr, "weight_decay": cfg.TRAIN.ve_wd},
+    #     ],
+    #     eps=1e-8  
+    # )
     return optimizer
 
 
@@ -151,6 +158,7 @@ def init_dataloader(cfg):
         num_workers=cfg.TRAIN.NUM_WORKERS,
         collate_fn=train_dataset.cater_collate_fn,
         pin_memory=cfg.TRAIN.PIN_MEMORY,
+        shuffle=False
     )
 
     val_dataset = dataset(

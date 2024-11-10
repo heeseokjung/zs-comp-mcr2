@@ -1,6 +1,7 @@
 import os
 
 import torch
+torch.cuda.init()
 import torch.nn as nn
 import torch.distributed as dist
 from tqdm import tqdm
@@ -401,6 +402,31 @@ def evaluate_swap_test(
 
     # return evaluate_result
 
+def has_nan_or_inf(tensor):
+    """
+    Checks if a tensor contains any NaN or Infinite values.
+
+    Args:
+        tensor (torch.Tensor): The tensor to check.
+
+    Returns:
+        bool: True if the tensor contains NaN or Infinite values, otherwise False.
+    """
+    return torch.isnan(tensor).any().item() or torch.isinf(tensor).any().item()
+
+def is_between_0_and_1(tensor):
+    """
+    Checks if all elements in a tensor are between 0 and 1, inclusive.
+
+    Args:
+        tensor (torch.Tensor): The tensor to check.
+
+    Returns:
+        bool: True if all elements are between 0 and 1 (inclusive), otherwise False.
+    """
+    return ((tensor >= 0) & (tensor <= 1)).all().item()
+
+
 def train(
     cfg,
     model,
@@ -430,7 +456,9 @@ def train(
         epoch_atomic_loss = 0.0
         epoch_obj_loss = 0.0
         epoch_act_loss = 0.0
-        for batch in tqdm(train_dataloader, desc=f"Epoch {epoch}"):
+        for idx, batch in enumerate(tqdm(train_dataloader, desc=f"Epoch {epoch}")):
+            # if idx == 27 or idx == 40 or idx == 26:
+            #     breakpoint()
             videos = batch["input"]["vid_feature"].cuda()
             labels = batch["target"]
             # videos = batch[0].cuda() # (B, T, C, H, W)
@@ -438,10 +466,28 @@ def train(
             optimizer.zero_grad()
             logits = model(videos) #c2c로 넣어야됨
             # TODO : 아래와 같은 꼴로 계산되어야함 -> 이렇게 나오도록 logits을 design
-            # breakpoint()
+            # if has_nan_or_inf(logits["object_prob"]) == True:
+            #     breakpoint()
+            # try:
+            # for key, each_logit in logits.items():
+            #     if torch.isnan(each_logit).sum().item() != 0:
+            #         raise ValueError("Nan detected")
+            # for key, each_label in labels.items():
+            #     if is_between_0_and_1(each_label) == False:
+            #         raise ValueError("target not in range")
+            # if idx == 27 or idx == 40 or idx == 26:
+            #     breakpoint()
             atomic_loss = loss_function(logits["atomic_prob"], labels["b_target_aaidx"].float().cuda())
             obj_loss = loss_function(logits["object_prob"], labels["b_target_objidx"].cuda())
             act_loss = loss_function(logits["action_prob"], labels["b_target_actidx"].cuda())
+
+            # if torch.isfinite(atomic_loss) == False or torch.isfinite(obj_loss) == False or torch.isfinite(act_loss) == False:
+            #     breakpoint()
+            #     print('WARNING: non-finite loss, ending training ')
+            #     exit(1)
+            # except:
+            #     print(logits["object_prob"])
+            #     print(labels["b_target_objidx"])
             loss = atomic_loss + obj_loss + act_loss
             loss.backward()
             optimizer.step()

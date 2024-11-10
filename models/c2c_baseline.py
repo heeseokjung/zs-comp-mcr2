@@ -314,8 +314,11 @@ class C2CBASE(nn.Module):
         o_emb = self.o_projection1(all_objs)  # (N_obj, D)
         o_emb_normed = F.normalize(o_emb, dim=1) # (N_obj, D)
 
-        p_v = torch.matmul(v_feat_normed, v_emb_normed.permute(1, 0)) * 0.5 + 0.5  # (B, N_verb)
-        p_o = torch.matmul(o_feat_normed, o_emb_normed.permute(1, 0)) * 0.5 + 0.5  # (B, N_obj)
+        # breakpoint()
+        # p_v = torch.matmul(v_feat_normed, v_emb_normed.permute(1, 0)) * 0.5 + 0.5  # (B, N_verb)
+        # p_o = torch.matmul(o_feat_normed, o_emb_normed.permute(1, 0)) * 0.5 + 0.5  # (B, N_obj)
+        p_v = torch.sigmoid(torch.matmul(v_feat_normed, v_emb_normed.permute(1, 0))) #NOTE
+        p_o = torch.sigmoid(torch.matmul(o_feat_normed, o_emb_normed.permute(1, 0))) #NOTE
 
         # ===condition learning===
         b = v_feat.shape[0]
@@ -335,7 +338,7 @@ class C2CBASE(nn.Module):
 
         p_com = p_pair_o + p_pair_v # (B, N_obj, N_verb)
 
-        atomic_prob = p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index] #[B, 14] -> aa logit 
+        atomic_prob = torch.sigmoid(p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index]) #[B, 14] -> aa logit  #NOTE
 
         result = {
             "object_prob" : p_o, 

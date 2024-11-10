@@ -12,6 +12,7 @@ from models import get_video_extractor
 import numpy as np
 
 from models.st_mcr2 import STMCR2
+from models.resampler import Resampler
 
 
 class MLP_ST(nn.Module):
@@ -114,6 +115,7 @@ class C2C_CG_AA(nn.Module):
         self.cfg = cfg
         # self.video_encoder = get_video_extractor() # only support for swin-tiny
         self.feature_extractor = STMCR2(cfg)
+        # self.feature_extractor = Resampler(cfg)
 
         edm_map = np.load(cfg.edm_map_path, allow_pickle=True).item()
         self.obj_map = edm_map["obj_map"] # obj_idx -> obj_class_name (#: 5)
@@ -176,10 +178,9 @@ class C2C_CG_AA(nn.Module):
         # p_v, _ = p_v.max(dim=1) # (B, N_act)
 
         # [B, N_obj, 1] + [B, 1, N_act]
-        p_o = torch.matmul(o_pred_normed, o_emb_normed.permute(1, 0)) * 0.5 + 0.5 #[B, N_obj] 
+        p_o = torch.sigmoid(torch.matmul(o_pred_normed, o_emb_normed.permute(1, 0))) #[B, N_obj] 
         #NOTE : 여기 logit으로 가져가려는데 scaling이 꼭 필요한가..
-        p_v = torch.matmul(v_pred_normed, v_emb_normed.permute(1,0)) * 0.5 + 0.5 #[B, N_act]
-
+        p_v = torch.sigmoid(torch.matmul(v_pred_normed, v_emb_normed.permute(1,0)))  #[B, N_act]
 
         p_com = p_o.unsqueeze(dim=2) * p_v.unsqueeze(dim=1) # (B, N_obj, N_act)
         # 여기서 14개에 해당하는 idx 를 뽑아내면 됨 -> [B, 14] logit 으로 만들면 됨 <-> loss 계산
@@ -187,7 +188,7 @@ class C2C_CG_AA(nn.Module):
         # pred = p_com[:, com_obj_idx, com_act_idx] # (B, N_aa) # task1
         # # aamap[com_obj_idx][com_act_idx] -> aa idx 
 
-        atomic_prob = p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index] #[B, 14] -> aa logit 
+        atomic_prob = torch.sigmoid(p_com.reshape(B, -1)[:, self.obj_act_to_aaidx_index]) #[B, 14] -> aa logit 
 
         result = {
             "object_prob" : p_o, 

@@ -116,4 +116,4 @@ class Resampler(nn.Module):
             z = ff(z) + z
             z = z + self.eta * self.compute_grad_rr(z)
 
-        return z
+        return self.norm(z)
