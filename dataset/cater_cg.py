@@ -17,9 +17,9 @@ class CaterCG1Dataset(Dataset):
         self.task=task
         self.frames_duration=frames_duration
         self.transform = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
-
         self.clip_list = self.get_clip_list()
         self.target_info = self.get_target_info()
+        breakpoint()
 
     def get_target_info(self):
         """

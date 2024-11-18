@@ -202,7 +202,6 @@ def init_dataloader(cfg):
         pin_memory=cfg.EVAL.PIN_MEMORY,
     )
 
-
     if "CG" not in cfg.DATA.task:
         val_swap_dataloader = None
         test_swap_dataloader = None
@@ -217,8 +216,8 @@ def init_dataloader(cfg):
         )
         val_swap_dataloader = torch.utils.data.DataLoader(
             torch.utils.data.Subset(
-                val_dataset, 
-                range(dist.get_rank(), len(val_dataset), dist.get_world_size())
+                val_swap_dataset, 
+                range(dist.get_rank(), len(val_swap_dataset), dist.get_world_size())
             ),
             batch_size=1,
             shuffle=False,
@@ -239,12 +238,12 @@ def init_dataloader(cfg):
         test_swap_dataloader = torch.utils.data.DataLoader(
             torch.utils.data.Subset(
                 test_swap_dataset, 
-                range(dist.get_rank(), len(test_dataset), dist.get_world_size())
+                range(dist.get_rank(), len(test_swap_dataset), dist.get_world_size())
             ),
             batch_size=1,
             shuffle=False,
             num_workers=cfg.EVAL.NUM_WORKERS,
-            collate_fn=test_dataset.cater_collate_fn,
+            collate_fn=test_swap_dataset.cater_collate_fn,
             pin_memory=cfg.EVAL.PIN_MEMORY,
         )
 

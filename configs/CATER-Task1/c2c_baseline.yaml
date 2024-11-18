@@ -6,7 +6,7 @@ RESUME: None
 WANDB:
   use_wandb: False
   wandb_project: C2C_cater
-  wandb_run_name: task1_cg_baseline
+  wandb_run_name: task1_cg_baseline_wd1e-3
 MODEL:
   NAME: "C2CBASE"
   edm_map_path: "/data/CATER/c2c_cater/mapping/composite_mappings.npy"
@@ -43,16 +43,16 @@ DATA:
 TRAIN:
   BATCH_SIZE: 48
   # LR: 0.0001
-  com_lr: 0.00025
-  com_wd: 0.00005
-  ve_lr: 0.0002
-  ve_wd: 0.00005
+  com_lr: 0.0002 #2e-4
+  com_wd: 0.001
+  ve_lr: 0.00005 #5e-5
+  ve_wd: 0.001
   EPOCHS: 100
   WARMUP_EPOCHS: 10
   NUM_WORKERS: 5
   PIN_MEMORY: True
   OPTIMZER: "adam"
-  EVAL_FREQ: 5
+  EVAL_FREQ: 1
   CKPT_FREQ: 5
   SAVE_DIR: "/root/tmp"
 EVAL:

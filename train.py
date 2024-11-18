@@ -15,6 +15,8 @@ from utils.metric import compute_multiple_aps, sigmoid
 # label mapping load 해놓기 
 EDM_MAP = np.load("/data/CATER/c2c_cater/mapping/composite_mappings.npy", allow_pickle=True).item()
 
+
+
 # test_dataloader 도 되게 해야함
 
 def evaluate(
@@ -130,7 +132,7 @@ def evaluate_test(
         epoch_val_loss = 0.0
         epoch_obj_loss = 0.0
         epoch_act_loss = 0.0
-        for batch in tqdm(val_dataloader, total=len(val_dataloader), desc='VALID'):
+        for batch in tqdm(val_dataloader, total=len(val_dataloader), desc='TEST'):
             videos = batch["input"]["vid_feature"].cuda()
             labels = batch["target"]
             # videos = batch[0].cuda() # (B, T, C, H, W)
@@ -226,7 +228,7 @@ def evaluate_swap(
         epoch_val_loss = 0.0
         epoch_obj_loss = 0.0
         epoch_act_loss = 0.0
-        for batch in tqdm(val_dataloader, total=len(val_dataloader), desc='VALID'):
+        for batch in tqdm(val_dataloader, total=len(val_dataloader), desc='VALID_SWAP'):
             videos = batch["input"]["vid_feature"].cuda()
             labels = batch["target"]
             # videos = batch[0].cuda() # (B, T, C, H, W)
@@ -255,6 +257,15 @@ def evaluate_swap(
                 y_h.append(pred_label)
                 y_s.append(pred_score)
         
+        # breakpoint()
+        # b_label = [10, 3, 1, 6, 8]
+        # flag = False
+        # for each_y in y:
+        #     for each_label in b_label:
+        #         if each_y[each_label] != 0:
+        #             flag= True
+        # breakpoint()
+
         val_ap = compute_multiple_aps(y, y_s)
         epoch_atomic_loss = epoch_atomic_loss / len(val_dataloader)
         epoch_obj_loss = epoch_obj_loss / len(val_dataloader)
@@ -491,12 +502,12 @@ def train(
             loss = atomic_loss + obj_loss + act_loss
             loss.backward()
             optimizer.step()
-            if lr_scheduler != None:
-                lr_scheduler.step()
             epoch_total_loss += loss.cpu().detach().item()
             epoch_atomic_loss += atomic_loss.cpu().detach().item()
             epoch_obj_loss += obj_loss.cpu().detach().item()
             epoch_act_loss += act_loss.cpu().detach().item()
+        if lr_scheduler != None:
+            lr_scheduler.step()
 
         if cfg.WANDB.use_wandb:
             wandb_log = {
