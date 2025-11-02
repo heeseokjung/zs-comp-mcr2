@@ -19,7 +19,6 @@ class CaterCG1Dataset(Dataset):
         self.transform = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
         self.clip_list = self.get_clip_list()
         self.target_info = self.get_target_info()
-        breakpoint()
 
     def get_target_info(self):
         """
@@ -58,16 +57,9 @@ class CaterCG1Dataset(Dataset):
     def load_clip(self, clip):
         vid = clip.split("__")[0]
         path = os.path.join(self.vid_path, f"{vid}.avi")
-        # vr = decord.VideoReader(path, width=self.cfg.data.img_size, height=self.cfg.data.img_size)
         start_frame, end_frame = int(clip.split("__")[1]), int(clip.split("__")[2])
 
         vr = decord.VideoReader(path, width=224, height=224)
-        # indices = self.sample_frame_indices(
-        #     # clip_len=self.cfg.data.total_frames,
-        #     clip_len = self.frames_duration,
-        #     frame_sample_rate=self.cfg.DATA.SAMPLE_RATE,
-        #     seg_len=len(vr),
-        # )
         # 총 프레임 수
         num_frames = end_frame-start_frame+1  # 301 프레임
         indices = np.linspace(start_frame, end_frame, 8, dtype=int)

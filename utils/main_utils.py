@@ -7,7 +7,7 @@ import numpy as np
 import torch
 import torch.distributed as dist
 
-from utils.lr_scheduler import WarmupCosineLR
+from utils.lr_scheduler import WarmupCosineLR, WarmupConstantScheduler
 
 from fvcore.common.config import CfgNode
 from models.registry import MODEL_REGISTRY
@@ -66,28 +66,15 @@ def setup_for_distributed(is_master):
     builtins.print = print
 
 
-# def get_optimizer(cfg, model):
-#     params = []
-#     for n, p in model.named_parameters():
-#         if "video_encoder" in n:
-#             continue
-#         else:
-#             params.append(p)
-
-#     if cfg.TRAIN.OPTIMZER == "adam":
-#         optimizer = torch.optim.Adam([
-#             {"params": params, "lr": cfg.TRAIN.LR, "weight_decay": cfg.TRAIN.WEIGHT_DECAY},
-#         ], eps=1e-8)
-#     else:
-#         raise NotImplementedError
-
-#     return optimizer
-
 def get_optimizer(cfg, model):
     comp_param = []
     video_en_param = []
     for name, param in model.named_parameters():
         if "video_encoder" in name:
+            video_en_param.append(param)
+        elif "obj_embedder" in name and cfg.MODEL.init_emb:
+            video_en_param.append(param)
+        elif "act_embedder" in name and cfg.MODEL.init_emb:
             video_en_param.append(param)
         else:
             comp_param.append(param)
@@ -99,13 +86,6 @@ def get_optimizer(cfg, model):
         ],
         lr = cfg.TRAIN.ve_lr, eps=1e-8, weight_decay=cfg.TRAIN.ve_wd
     )
-    # optimizer = torch.optim.AdamW(
-    #     [
-    #         {"params": comp_param, "lr": cfg.TRAIN.com_lr, "weight_decay": cfg.TRAIN.com_wd},
-    #         {"params": video_en_param, "lr": cfg.TRAIN.ve_lr, "weight_decay": cfg.TRAIN.ve_wd},
-    #     ],
-    #     eps=1e-8  
-    # )
     return optimizer
 
 
@@ -119,12 +99,19 @@ def init_model(cfg):
 
     model = MODEL_REGISTRY.get(cfg.MODEL.NAME)(cfg.MODEL)
     optimizer = get_optimizer(cfg, model)
-    lr_scheduler = WarmupCosineLR(
-        optimizer=optimizer,
-        milestones=[cfg.TRAIN.WARMUP_EPOCHS, cfg.TRAIN.EPOCHS],
-        warmup_iters=cfg.TRAIN.WARMUP_EPOCHS,
-        min_ratio=1e-8,
-    )
+
+    if cfg.TRAIN.lr_scheduler == "warmupconstant":
+        lr_scheduler = WarmupConstantScheduler(
+            optimizer=optimizer,
+            warmup_epochs=cfg.TRAIN.WARMUP_EPOCHS,
+        )
+    else:
+        lr_scheduler = WarmupCosineLR(
+            optimizer=optimizer,
+            milestones=[cfg.TRAIN.WARMUP_EPOCHS, cfg.TRAIN.EPOCHS],
+            warmup_iters=cfg.TRAIN.WARMUP_EPOCHS,
+            min_ratio=1e-8,
+        )
     # lr_scheduler = None
 
     if ckpt:
@@ -142,7 +129,6 @@ def init_model(cfg):
 
 def init_dataloader(cfg):
     dataset = DATASET_REGISTRY.get(cfg.DATA.NAME)
-    
     train_dataset = dataset(
         cfg=cfg,
         phase="train",
@@ -151,14 +137,14 @@ def init_dataloader(cfg):
         task=cfg.DATA.task,
         frames_duration=cfg.DATA.NUM_FRAMES,
     )
+    ddp_train_sampler = torch.utils.data.DistributedSampler(train_dataset)
     train_dataloader = torch.utils.data.DataLoader(
         train_dataset,
         batch_size=cfg.TRAIN.BATCH_SIZE,
-        sampler=torch.utils.data.DistributedSampler(train_dataset),
+        sampler=ddp_train_sampler,
         num_workers=cfg.TRAIN.NUM_WORKERS,
         collate_fn=train_dataset.cater_collate_fn,
         pin_memory=cfg.TRAIN.PIN_MEMORY,
-        shuffle=False
     )
 
     val_dataset = dataset(
@@ -170,10 +156,7 @@ def init_dataloader(cfg):
         frames_duration=cfg.DATA.NUM_FRAMES,
     )
     val_dataloader = torch.utils.data.DataLoader(
-        torch.utils.data.Subset(
-            val_dataset, 
-            range(dist.get_rank(), len(val_dataset), dist.get_world_size())
-        ),
+        val_dataset,
         batch_size=1,
         shuffle=False,
         num_workers=cfg.EVAL.NUM_WORKERS,
@@ -191,10 +174,7 @@ def init_dataloader(cfg):
         frames_duration=cfg.DATA.NUM_FRAMES,
     )
     test_dataloader = torch.utils.data.DataLoader(
-        torch.utils.data.Subset(
-            test_dataset, 
-            range(dist.get_rank(), len(test_dataset), dist.get_world_size())
-        ),
+        test_dataset,
         batch_size=1,
         shuffle=False,
         num_workers=cfg.EVAL.NUM_WORKERS,
@@ -215,10 +195,7 @@ def init_dataloader(cfg):
             frames_duration=cfg.DATA.NUM_FRAMES,
         )
         val_swap_dataloader = torch.utils.data.DataLoader(
-            torch.utils.data.Subset(
-                val_swap_dataset, 
-                range(dist.get_rank(), len(val_swap_dataset), dist.get_world_size())
-            ),
+            val_swap_dataset,
             batch_size=1,
             shuffle=False,
             num_workers=cfg.EVAL.NUM_WORKERS,
@@ -236,10 +213,7 @@ def init_dataloader(cfg):
             frames_duration=cfg.DATA.NUM_FRAMES,
         )
         test_swap_dataloader = torch.utils.data.DataLoader(
-            torch.utils.data.Subset(
-                test_swap_dataset, 
-                range(dist.get_rank(), len(test_swap_dataset), dist.get_world_size())
-            ),
+            test_swap_dataset,
             batch_size=1,
             shuffle=False,
             num_workers=cfg.EVAL.NUM_WORKERS,
@@ -248,7 +222,7 @@ def init_dataloader(cfg):
         )
 
 
-    return train_dataloader, val_dataloader, test_dataloader, val_swap_dataloader, test_swap_dataloader
+    return ddp_train_sampler, train_dataloader, val_dataloader, test_dataloader, val_swap_dataloader, test_swap_dataloader
 
 
 def save_checkpoint(cfg, model, optimizer, lr_scheduler, epoch, filename=None):

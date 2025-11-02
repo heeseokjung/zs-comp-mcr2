@@ -1,7 +1,18 @@
 import math
 from torch.optim.lr_scheduler import _LRScheduler
 from bisect import bisect_right
+from torch.optim.lr_scheduler import LambdaLR
 
+class WarmupConstantScheduler(LambdaLR):
+    def __init__(self, optimizer, warmup_epochs, last_epoch=-1):
+
+        def lr_lambda(step):
+            if step < warmup_epochs:
+                return float(step) / float(max(1.0, warmup_epochs))
+            return 1.0
+        
+        super(WarmupConstantScheduler, self).__init__(optimizer, lr_lambda, last_epoch=last_epoch)
+        
 
 
 class WarmupCosineLR(_LRScheduler):

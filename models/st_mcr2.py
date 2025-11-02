@@ -31,13 +31,13 @@ class STMCR2(nn.Module):
             dim=cfg.d_model,
             num_heads=cfg.num_heads,
             num_latents=cfg.num_slots, # 기존 코드와 호환을 위해 num_slots 이름 그대로 씀 / 나중에 안헷갈리게 cfg.num_latents 정도로 바꾸면 좋을 듯
-            num_layers=6,
-            eta=0.01,
+            num_layers=cfg.num_layers,
+            eta=0.1,
         )
 
 
     def forward(self, x):
-        vid_feat = self.video_encoder(x) # (B, D, T', H', W')
+        vid_feat = self.video_encoder(x) # (B, D, T', H', W') #D : 768
         latents = self.resampler(vid_feat) # (B, K, D)
 
         return latents

@@ -94,12 +94,17 @@ class Resampler(nn.Module):
             grad = torch.bmm(E, z_i).transpose(-1, -2) # (B, K, P)
             grad_comp.append(grad)
         grad_comp = torch.stack(grad_comp, dim=1) # (B, H, K, P)
-        grad_comp = rearrange(grad_comp, "b h k p -> b k (h p)", h=self.num_heads)
+        grad_comp = rearrange(grad_comp, "b h k p -> b k (h p)", h=self.num_heads) 
         return grad_comp
 
+    # def compute_grad_rr(self, z):
+    #     grad_expd = self.compute_grad_expd(z) # (B, K, D)
+    #     grad_comp = self.compute_grad_comp(z) # (B, K, D)
+    #     return grad_expd - grad_comp
+    
     def compute_grad_rr(self, z):
-        grad_expd = self.compute_grad_expd(z) # (B, K, D)
-        grad_comp = self.compute_grad_comp(z) # (B, K, D)
+        grad_expd = self.compute_grad_expd(z).mean(dim=(0,1), keepdim=True) #(1, 1, D)
+        grad_comp = self.compute_grad_comp(z).mean(dim=(0,1), keepdim=True) #(1, 1, D)
         return grad_expd - grad_comp
 
     def forward(self, x):
